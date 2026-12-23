@@ -1,0 +1,38 @@
+Using SLIM energy: symmetric_dirichlet  (max_iter=10, tol=0)
+Threading env: PASTIX_NUM_THREADS=<unset, PaStiX auto via hwloc>, OMP_NUM_THREADS=2, hardware_concurrency=9
+Starting metrics from VC3D flattening -- L2(mean): 1.00155, L2(median): 1.00105, Linf: 2.24647, Area Error: 0.00863244
+PROGRESS 0/10
+hwloc/linux: failed to find sysfs cpu topology directory, aborting linux discovery.
+[pastix] IPARM_THREAD_NBR=9 (matrix n=131968, lower_nnz=979444)
+[it 1] E = 8.00214
+PROGRESS 1/10
+[it 2] E = 8.00147
+PROGRESS 2/10
+[it 3] E = 8.00131
+PROGRESS 3/10
+[it 4] E = 8.00126
+PROGRESS 4/10
+[it 5] E = 8.00124
+PROGRESS 5/10
+[it 6] E = 8.00124
+PROGRESS 6/10
+[it 7] E = 8.00123
+PROGRESS 7/10
+[it 8] E = 8.00123
+PROGRESS 8/10
+[it 9] E = 8.00123
+PROGRESS 9/10
+[it 10] E = 8.00123
+PROGRESS 10/10
+Final stretch -- L2(mean): 1.00008, L2(median): 0.999417, Linf: 1.26541, Area Error: 0.00792774
+Wrote: "next-flat_energies_flatboi.txt"
+Wrote heatmap (PNG): "next-flat_heat_L2.png"
+Wrote heatmap (PNG): "next-flat_heat_Linf.png"
+Wrote heatmap (PNG): "next-flat_heat_kappa.png"
+Wrote heatmap (PNG): "next-flat_heat_logarea.png"
+Wrote: next-flat_heat_ranges.txt
+UV bounds: [16.5094, 16.0365] to [5228.74, 7136.1]
+Source-scale mode: grid 262 x 357  scale: 0.05, 0.05  (matched to input tifxyz)
+Valid grid points: 64818 / 93534 (69.2989%)
+Scale (from source tifxyz): 0.05, 0.05
+Wrote: "next-flat"

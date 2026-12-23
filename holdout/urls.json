@@ -1,0 +1,18 @@
+{
+  "1447": {
+    "mesh": "PHerc1447/segments/20250502180708-auto_grown_20250502160708188/mesh/20250502180708-on-20250521151220-8.64um.tifxyz/",
+    "vol": "PHerc1447/volumes/20250521151220-8.640um-1.2m-116keV-masked.zarr/"
+  },
+  "0306": {
+    "mesh": "PHerc0306B/segments/20261028110559-w074own_touchup_V5Rc/mesh/20261028110559-on-20250521133212-8.64um.tifxyz/",
+    "vol": "PHerc0306B/volumes/20250521133212-8.640um-1.2m-116keV-masked.zarr/"
+  },
+  "0211": {
+    "mesh": "PHerc0211/segments/20261028201525-crop1711-lines123-v9/mesh/20261028201525-on-20250821151803-9.362um.tifxyz/",
+    "vol": "PHerc0211/volumes/20250821151803-9.362um-1.2m-113keV-masked.zarr/"
+  },
+  "0343": {
+    "mesh": "PHerc0343/segments/20261007213123-concat_w047-w048_R5B2_z9500-11000/mesh/20261007213123-on-20250521140437-8.64um.tifxyz/",
+    "vol": "PHerc0343/volumes/20250521140437-8.640um-1.2m-116keV-masked.zarr/"
+  }
+}

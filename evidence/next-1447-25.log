@@ -1,0 +1,6 @@
+Original grid: 133 x 177 (23541 points)
+Decimation with ratio 0.25 (stride=2): reduced to 67 x 89 (5963 points, actual ratio: 0.253)
+warning: inpainted 25 invalid surface cell(s) from local neighbors (holes can break flattening; pass --no-inpaint to disable)
+Point dims: [89 x 67] cols: 89 rows: 67
+UVs: scaled by stride/scale from meta.json  (u*= 40.000, v*= 40.000 )
+      (meta scale = [0.050, 0.050])

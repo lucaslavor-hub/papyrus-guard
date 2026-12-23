@@ -1,0 +1,15 @@
+test_big (test_guard.TestGuard.test_big) ... ok
+test_curve (test_guard.TestGuard.test_curve) ... ok
+test_exclude (test_guard.TestGuard.test_exclude) ... ok
+test_isolation (test_guard.TestGuard.test_isolation) ... ok
+test_jump (test_guard.TestGuard.test_jump) ... ok
+test_nan (test_guard.TestGuard.test_nan) ... ok
+test_padding (test_guard.TestGuard.test_padding) ... ok
+test_repeat (test_guard.TestGuard.test_repeat) ... ok
+test_scale (test_guard.TestGuard.test_scale) ... ok
+test_shape (test_guard.TestGuard.test_shape) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.018s
+
+OK

@@ -1,0 +1,38 @@
+[doctest] doctest version is "2.4.11"
+[doctest] run with "--help" for options
+===============================================================================
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:78:
+TEST CASE:  inpaintSurfaceHoles: 3x3 hole in a tilted plane
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 1 hole cells 9 max error 0.00022387 min spacing 0.999789
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 4 hole cells 9 max error 0.000196635 min spacing 3.99987
+
+===============================================================================
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:84:
+TEST CASE:  inpaintSurfaceHoles: 8x8 hole in a tilted plane, step 1
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 1 hole cells 64 max error 0.000241375 min spacing 0.999749
+
+===============================================================================
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:89:
+TEST CASE:  inpaintSurfaceHoles: 8x8 hole in a tilted plane, step 4
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 4 hole cells 64 max error 0.000267072 min spacing 3.99978
+
+===============================================================================
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:94:
+TEST CASE:  inpaintSurfaceHoles: disc hole of radius 10 in a tilted plane, step 1
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 1 hole cells 317 max error 0.000354323 min spacing 0.999749
+
+===============================================================================
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:99:
+TEST CASE:  inpaintSurfaceHoles: disc hole of radius 10 in a tilted plane, step 4
+
+next/volume-cartographer/core/test/test_inpaint_surface.cpp:67: MESSAGE: step 4 hole cells 317 max error 0.00031006 min spacing 3.99978
+
+===============================================================================
+[doctest] test cases:   8 |   8 passed | 0 failed | 0 skipped
+[doctest] assertions: 204 | 204 passed | 0 failed |
+[doctest] Status: SUCCESS!

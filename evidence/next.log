@@ -1,0 +1,4 @@
+warning: inpainted 4880 invalid surface cell(s) from local neighbors (holes can break flattening; pass --no-inpaint to disable)
+Point dims: [263 x 359] cols: 263 rows: 359
+UVs: scaled by stride/scale from meta.json  (u*= 20, v*= 20 )
+      (meta scale = [0.05, 0.05])

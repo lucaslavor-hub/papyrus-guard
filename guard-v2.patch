@@ -1,0 +1,237 @@
+diff --git a/volume-cartographer/core/include/vc/core/util/InpaintSurface.hpp b/volume-cartographer/core/include/vc/core/util/InpaintSurface.hpp
+index ade0d26..54675f8 100644
+--- a/volume-cartographer/core/include/vc/core/util/InpaintSurface.hpp
++++ b/volume-cartographer/core/include/vc/core/util/InpaintSurface.hpp
+@@ -4,7 +4,10 @@
+ 
+ namespace vc::core::util {
+ 
+-// Ceres-powered inpainting of invalid cells in a tifxyz-style point grid.
++// Inpainting of invalid cells in a tifxyz-style point grid. With default
++// settings, isolated holes on coarse grids (median spacing 15 to 25)
++// first try a bounded second- and third-difference solve. On refusal or for other
++// inputs, use the Ceres path described below.
+ //
+ // A cell is invalid if any channel is non-finite or x == -1 (sentinel). For
+ // each connected component of invalid cells that does NOT touch the grid
+diff --git a/volume-cartographer/core/src/InpaintSurface.cpp b/volume-cartographer/core/src/InpaintSurface.cpp
+index 82ba144..90a483b 100644
+--- a/volume-cartographer/core/src/InpaintSurface.cpp
++++ b/volume-cartographer/core/src/InpaintSurface.cpp
+@@ -1,6 +1,8 @@
+ #include "vc/core/util/InpaintSurface.hpp"
+ 
+ #include <ceres/ceres.h>
++#include <Eigen/SparseCholesky>
++#include <initializer_list>
+ #include <opencv2/imgproc.hpp>
+ 
+ #include <algorithm>
+@@ -20,6 +22,141 @@ inline bool isValid(const cv::Vec3f& p)
+         && std::isfinite(p[1])
+         && std::isfinite(p[2]);
+ }
++using Grid = cv::Mat_<cv::Vec3f>;
++using Mask = cv::Mat1b;
++using V = cv::Vec3d;
++bool finitePoint(V p) {
++  return p[0] != -1 && std::isfinite(p[0]) && std::isfinite(p[1]) && std::isfinite(p[2]);
++}
++double lowerMedian(std::vector<double>& v) {
++  if (v.empty())
++    return 0;
++  auto i = v.begin() + (v.size() - 1) / 2;
++  std::nth_element(v.begin(), i, v.end());
++  return *i;
++}
++bool plausibleFill(const Grid &p, const Mask &k) {
++  const int h = p.rows, w = p.cols;
++  for (auto v : p)
++    if (!finitePoint(v) || v[0] < 0 || v[1] < 0 || v[2] < 0)
++      return false;
++  for (int axis = 0; axis < 2; ++axis) {
++    std::vector<double> fixed, changed;
++    int dy = axis, dx = 1 - axis;
++    for (int y = 0; y < h - dy; ++y)
++      for (int x = 0; x < w - dx; ++x) {
++        auto &lengths = (k(y, x) || k(y + dy, x + dx)) ? changed : fixed;
++        lengths.push_back(cv::norm(V(p(y, x)) - V(p(y + dy, x + dx))));
++      }
++    const double scale = lowerMedian(fixed);
++    if (!(scale > 0))
++      return false;
++    for (auto &len : changed) {
++      len /= scale;
++      if (len < .25 || len > 2)
++        return false;
++    }
++  }
++  cv::Mat_<V> normals(h - 1, w - 1);
++  Mask touch(h - 1, w - 1);
++  for (int y = 0; y < h - 1; ++y)
++    for (int x = 0; x < w - 1; ++x) {
++      V a = p(y, x), b = p(y, x + 1), c = p(y + 1, x), d = p(y + 1, x + 1);
++      auto t = touch(y, x) = k(y, x) || k(y, x + 1) || k(y + 1, x) || k(y + 1, x + 1);
++      V first = (b - a).cross(c - a), second = (c - d).cross(b - d);
++      if (t && first.dot(second) <= 0)
++        return false;
++      V n = normals(y, x) = first + second;
++      if (y && (t || touch(y - 1, x)) && n.dot(normals(y - 1, x)) <= 0)
++        return false;
++      if (x && (t || touch(y, x - 1)) && n.dot(normals(y, x - 1)) <= 0)
++        return false;
++    }
++  return true;
++}
++// Optional local alternative for one isolated interior hole with a clean two-cell rim.
++// Solve XYZ together. No access to missing values or reference positions.
++bool fillCoarsePatch(cv::Mat_<cv::Vec3d> &pts, const cv::Mat_<uchar> &unknown) {
++  // Fixed boundaries. Penalize mixed differences more than an isotropic
++  // plate (2). This is an empirical weight for coarse TIFXYZ grids.
++  constexpr double mixedWeight = 24.0;
++  // Penalize changes in curvature using only complete in-ROI stencils.
++  // Keep the original two-cell rim so the fallback sees the same problem.
++  constexpr double thirdWeight = 2.0;
++  constexpr double mixedThirdWeight = 12.0;
++  using Matrix = Eigen::SparseMatrix<double>;
++  const int h = pts.rows, w = pts.cols;
++  cv::Mat_<int> index(h, w, -1);
++  int count = 0;
++  for (int y = 0; y < h; ++y)
++    for (int x = 0; x < w; ++x)
++      if (unknown(y, x)) {
++        if (y < 2 || x < 2 || y >= h - 2 || x >= w - 2)
++          return false;
++        index(y, x) = count++;
++      }
++  if (!count || count > 1024)
++    return false;
++  Eigen::MatrixXd rhs = Eigen::MatrixXd::Zero(count, 3);
++  std::vector<Eigen::Triplet<double>> terms;
++  terms.reserve(140 * count);
++  struct Point {
++    int y, x;
++    double coeff;
++  };
++  auto add = [&](std::initializer_list<Point> stencil, double weight) {
++    for (auto a : stencil) {
++      const int i = index(a.y, a.x);
++      if (i < 0)
++        continue;
++      for (auto b : stencil) {
++        const int j = index(b.y, b.x);
++        const double factor = weight * a.coeff * b.coeff;
++        if (j >= 0)
++          terms.emplace_back(i, j, factor);
++        else
++          for (int c = 0; c < 3; ++c)
++            rhs(i, c) -= factor * pts(b.y, b.x)[c];
++      }
++    }
++  };
++  for (int y = 0; y < h; ++y)
++    for (int x = 0; x < w; ++x) {
++      if (x + 2 < w)
++        add({{y, x, 1}, {y, x + 1, -2}, {y, x + 2, 1}}, 1);
++      if (y + 2 < h)
++        add({{y, x, 1}, {y + 1, x, -2}, {y + 2, x, 1}}, 1);
++      if (y + 1 < h && x + 1 < w)
++        add({{y, x, 1}, {y, x + 1, -1}, {y + 1, x, -1}, {y + 1, x + 1, 1}}, mixedWeight);
++      if (x + 3 < w)
++        add({{y, x, -1}, {y, x+1, 3}, {y, x+2, -3}, {y, x+3, 1}}, thirdWeight);
++      if (y + 3 < h)
++        add({{y, x, -1}, {y+1, x, 3}, {y+2, x, -3}, {y+3, x, 1}}, thirdWeight);
++      if (x + 2 < w && y + 1 < h)
++        add({{y, x, 1}, {y, x+1, -2}, {y, x+2, 1},
++             {y+1, x, -1}, {y+1, x+1, 2}, {y+1, x+2, -1}}, mixedThirdWeight);
++      if (y + 2 < h && x + 1 < w)
++        add({{y, x, 1}, {y+1, x, -2}, {y+2, x, 1},
++             {y, x+1, -1}, {y+1, x+1, 2}, {y+2, x+1, -1}}, mixedThirdWeight);
++    }
++  Matrix normal(count, count);
++  normal.setFromTriplets(terms.begin(), terms.end());
++  Eigen::SimplicialLDLT<Matrix> solver(normal);
++  if (solver.info() != Eigen::Success)
++    return false;
++  Eigen::MatrixXd sol = solver.solve(rhs);
++  if (solver.info() != Eigen::Success || !sol.allFinite() || sol.minCoeff() < 0)
++    return false;
++  for (int y = 0; y < h; ++y)
++    for (int x = 0; x < w; ++x) {
++      int i = index(y, x);
++      if (i >= 0)
++        pts(y, x) = {sol(i, 0), sol(i, 1), sol(i, 2)};
++    }
++  Grid rounded;
++  pts.convertTo(rounded, CV_32F);
++  return plausibleFill(rounded, unknown);
++}
+ 
+ // 4-neighbor mean fill: cheap initial guess so the Ceres solve starts from a
+ // reasonable point and DistLoss isn't seeded at a singularity.
+@@ -282,11 +419,25 @@ int inpaintSurfaceHoles(cv::Mat_<cv::Vec3f>& points, double unit, int max_iters)
+         //    fill, then refine with Ceres. The DistLoss target is the grid
+         //    step measured on the known cells unless the caller gives one.
+         const double roi_unit = unit > 0.0 ? unit : medianKnownSpacing(roi, unknown);
+-        cv::Mat_<uchar> diffuse_unknown = unknown.clone();
+-        diffuseFill(roi, diffuse_unknown);
+-        harmonicFill(roi, unknown, 1e-9 * roi_unit);
+-
+-        solveRoi(roi, unknown, roi_unit, max_iters);
++        // Limit the new path to isolated gaps near the tested 20-voxel
++        // spacing. Respect explicit caller settings and preserve the original
++        // solver, including its input, on every refusal.
++        bool accepted = false;
++        if (unit == 0 && max_iters == 2000 && roi_unit >= 15 && roi_unit <= 25 &&
++            H <= 84 && W <= 84 && n_unknown <= 1024 &&
++            cv::countNonZero(labels(cv::Rect(cc0, rr0, W, H)) == comp) == n_unknown) {
++            auto trial = roi.clone();
++            if (fillCoarsePatch(trial, unknown)) {
++                roi = trial;
++                accepted = true;
++            }
++        }
++        if (!accepted) {
++            cv::Mat_<uchar> diffuse_unknown = unknown.clone();
++            diffuseFill(roi, diffuse_unknown);
++            harmonicFill(roi, unknown, 1e-9 * roi_unit);
++            solveRoi(roi, unknown, roi_unit, max_iters);
++        }
+ 
+         // 6. Write back this component's cells only, so that outer padding
+         //    inside the ROI stays invalid.
+diff --git a/volume-cartographer/core/test/test_inpaint_surface.cpp b/volume-cartographer/core/test/test_inpaint_surface.cpp
+index cf297de..0ee51c4 100644
+--- a/volume-cartographer/core/test/test_inpaint_surface.cpp
++++ b/volume-cartographer/core/test/test_inpaint_surface.cpp
+@@ -116,3 +116,30 @@ TEST_CASE("inpaintSurfaceHoles: outer padding next to a hole stays invalid")
+         for (int c = 0; c < kN; ++c)
+             if (padding(r, c)) CHECK(pts(r, c)[0] == -1.f);
+ }
++
++TEST_CASE("Default coarse inpaint reproduces a quadratic bend and preserves known cells")
++{
++    cv::Mat_<cv::Vec3f> truth(18, 18);
++    for (int r = 0; r < truth.rows; ++r)
++        for (int c = 0; c < truth.cols; ++c)
++            truth(r, c) = {100.f + 20*r, 100.f + 20*c, 500.f + .5f*(c-9)*(c-9)};
++    auto pts = truth.clone();
++    pts(cv::Rect(6, 6, 6, 6)).setTo(cv::Scalar::all(-1));
++    REQUIRE(vc::core::util::inpaintSurfaceHoles(pts) == 36);
++    CHECK(cv::norm(pts, truth, cv::NORM_INF) < 0.001);
++}
++
++TEST_CASE("A collapsed coarse row triggers the same fallback as forced Ceres")
++{
++    cv::Mat_<cv::Vec3f> pts(14, 14);
++    for (int r = 0; r < pts.rows; ++r)
++        for (int c = 0; c < pts.cols; ++c)
++            pts(r, c) = {100.f + 20*r, 100.f + 20*c, 500.f};
++    // Force a degenerate edge beside the gap within the fixed ring.
++    pts(4, 6) = pts(4, 5);
++    pts(cv::Rect(5, 5, 4, 4)).setTo(cv::Scalar::all(-1));
++    auto ref = pts.clone();
++    REQUIRE(vc::core::util::inpaintSurfaceHoles(ref, 20.) == 16);
++    REQUIRE(vc::core::util::inpaintSurfaceHoles(pts) == 16);
++    CHECK(cv::norm(pts, ref, cv::NORM_INF) < 0.001);
++}
