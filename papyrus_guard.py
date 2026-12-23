@@ -87,7 +87,78 @@ def predict(p, mask):
     return xyz, "proposal"
 
 
-def repair(p, exclude=None):
+def reviewed_gaps(p, path):
+    """Decode locked choices from the fixed PHerc0009B review, never arbitrary grids."""
+    import hashlib
+
+    digest = hashlib.sha256(p.astype("<f4", copy=False).tobytes()).hexdigest()
+    if (
+        p.shape != (359, 263, 3)
+        or digest != "137c729cc9662c8d7534bef6fd591c9f7905d997aaf59122717c6c96d75dce9a"
+    ):
+        raise ValueError("Review belongs to a different XYZ grid")
+    slices = {
+        2: [2301, 2295, 2307, 2289, 2313],
+        3: [2778, 2772, 2784, 2766, 2790],
+        5: [3085, 3079, 3091, 3073, 3097],
+        6: [3375, 3369, 3381, 3363, 3387],
+        7: [3744, 3738, 3750, 3732, 3756],
+        8: [4106, 4100, 4112, 4094, 4118],
+        9: [4229, 4223, 4235, 4217, 4241],
+        10: [4463, 4457, 4469, 4451, 4475],
+        11: [4462, 4456, 4468, 4450, 4474],
+        12: [4925, 4919, 4931, 4913, 4937],
+        13: [4698, 4692, 4704, 4686, 4710],
+        14: [4826, 4820, 4832, 4814, 4838],
+        15: [5196, 5190, 5202, 5184, 5208],
+        16: [5485, 5479, 5491, 5473, 5497],
+        17: [5309, 5303, 5315, 5297, 5321],
+        18: [5428, 5422, 5434, 5416, 5440],
+        19: [5637, 5631, 5643, 5625, 5649],
+        20: [5546, 5540, 5552, 5534, 5558],
+        21: [5724, 5718, 5730, 5712, 5736],
+        22: [5987, 5981, 5993, 5975, 5999],
+        23: [5899, 5893, 5905, 5887, 5911],
+        24: [5901, 5895, 5907, 5889, 5913],
+        25: [5955, 5949, 5961, 5943, 5967],
+        26: [6146, 6140, 6152, 6134, 6158],
+        27: [6028, 6022, 6034, 6016, 6040],
+        28: [6369, 6363, 6375, 6357, 6381],
+        30: [6623, 6617, 6629, 6611, 6635],
+        31: [6742, 6736, 6748, 6730, 6754],
+        32: [6985, 6979, 6991, 6973, 6997],
+        33: [7349, 7343, 7355, 7337, 7361],
+        34: [7583, 7577, 7589, 7571, 7595],
+        35: [7698, 7692, 7704, 7686, 7710],
+        36: [7883, 7877, 7889, 7871, 7895],
+    }
+    seen, selected = set(), set()
+    with path.open(encoding="utf-8-sig", newline="") as f:
+        rows = csv.DictReader(f, strict=True)
+        if rows.fieldnames != "gap,z,A,B,choice,method,revealed,note".split(","):
+            raise ValueError("Unexpected review header")
+        for r in rows:
+            if None in r or None in r.values():
+                raise ValueError("Malformed review row")
+            gap = int(r["gap"])
+            if gap in seen or int(r["z"]) not in slices.get(gap, ()):
+                raise ValueError("Duplicate gap or unknown view")
+            seen.add(gap)
+            choice = r["choice"]
+            if (
+                {r["A"], r["B"]} != {"Stock", "Guard v2"}
+                or choice not in ("A", "B", "Similar", "Neither", "Unclear")
+                or r["revealed"] not in ("true", "false")
+            ):
+                raise ValueError("Unknown review values")
+            if r["method"] != (r[choice] if choice in ("A", "B") else choice):
+                raise ValueError("Inconsistent review mapping")
+            if r["revealed"] == "true" and r["method"] == "Guard v2":
+                selected.add(gap)
+    return selected
+
+
+def repair(p, exclude=None, selected=None):
     if p.ndim != 3 or p.shape[-1] != 3 or p.dtype != np.float32:
         raise ValueError("Expected H x W x 3 float32 XYZ")
     if exclude is not None and exclude.shape != p.shape[:2]:
@@ -117,6 +188,9 @@ def repair(p, exclude=None):
         if (bad[s] != k).any() or (p[s][~k] < 0).any():
             log("incomplete rim")
             continue
+        if selected is not None and j not in selected:
+            log("not selected")
+            continue
         xyz, reason = predict(p[s], k)
         log(reason)
         if xyz is not None:
@@ -134,6 +208,11 @@ def main():
         type=Path,
         help="Aligned 2D TIFF. Nonzero pixels protect the whole local patch.",
     )
+    parser.add_argument(
+        "--review",
+        type=Path,
+        help="Only propose locked Guard v2 picks from the bundled PHerc0009B viewer.",
+    )
     args = parser.parse_args()
     src, dst = args.source, args.destination
     if dst.exists() or src.resolve() in dst.resolve().parents:
@@ -148,7 +227,11 @@ def main():
             )
     p = np.stack([tifffile.imread(src / (c + ".tif")) for c in "xyz"], -1)
     skip = tifffile.imread(args.exclude) if args.exclude else None
-    q, k, rows = repair(p, skip)
+    try:
+        selected = reviewed_gaps(p, args.review) if args.review else None
+    except (ValueError, csv.Error) as e:
+        parser.error(str(e))
+    q, k, rows = repair(p, skip, selected)
     dst.mkdir()
     d = dst / "proposal.tifxyz"
     d.mkdir()

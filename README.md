@@ -12,6 +12,14 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## December 23 supplement
+
+[Scale comparison](SCALE.md) · [Related awards and villa PRs](PRIOR-WORK.md) · [Original submission snapshot](https://github.com/lucaslavor-hub/papyrus-guard/tree/7be082a64d5c9e4daab41a71b00f1f685172501e)
+
+On 454 simulated coarse gaps from ATLAS-15k the unchanged C++ candidate reduced mean position error by 26.3% versus stock. Mean edge-length error increased from 0.717% to 0.852%. On 227 fine cases Koiter performed better. The full report includes refusals and regressions.
+
+![ATLAS-15k error maps, largest loss through largest gain at stride 10](evidence/atlas.png)
+
 ## Try a repair on a copy
 
 Use Python 3.11+ in a clean virtual environment. The example downloads one public mesh from Vesuvius Challenge. No model, GPU, credentials or paid service is required.
@@ -24,6 +32,18 @@ python papyrus_guard.py public.tifxyz proposal
 ```
 
 Expected for this segment: 3,098 proposed nodes across 33 of 35 enclosed holes. Inspect proposal/review.csv and proposal/changes.tif. The original XYZ files are read only. The output proposal/proposal.tifxyz is a loose grid for review. Do not import it into a registered store without checking metadata, masks and identity. Exporting an existing segmentation into a plain grid can lose deliberate exclusions. For a matching 2D TIFF use `--exclude protected.tif`. Any nonzero pixel in the box including its rim blocks the entire proposal. Supply an aligned export of all protected regions. The CLI does not resolve store records, sidecars or coordinate transforms. Retain the source and review the inferred layer in CT.
+
+## Make a selective copy after reviewing PHerc0009B
+
+For the example grid only, choose A or B in the offline viewer, click **Reveal after voting** to lock each decision and save the CSV. Inspect the method column. Run this command only if you want the locked Guard v2 picks proposed on a fresh copy.
+
+```bash
+python papyrus_guard.py public.tifxyz selected-copy --review PHerc0009B-review.csv
+```
+
+A Stock pick leaves the hole open, as do missing, unlocked, similar, unclear or rejected votes. The command never imports Stock geometry. Existing geometry checks and --exclude still take priority. The reader checks the decoded grid digest, gap and slice identifiers, duplicate votes and A/B mapping. CSV files can be edited. Use your own trusted export. The digest identifies coordinates only. Check scan metadata and exclusions separately.
+
+Run python -m unittest -v with the example grid in inputs/public.tifxyz to include the three integration tests. A simulated locked pick for gap 2 changes exactly 36 points. Protecting it changes zero. On the full grid all 3,098 Python proposals matched the C++ v2 coordinates in this build. These are software checks. No human votes have been collected here.
 
 ## Two ways to handle uncertainty
 
