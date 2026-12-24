@@ -12,6 +12,14 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## December 24 · Cross-release ink review
+
+[Method, controls and reproduction](paris4/relay/README.md) · [Column-level results](paris4/relay/evidence/strict-comparison.csv)
+
+A researcher working in the June PHercParis4 coordinates can now inspect July ink predictions inside missing bands and look up the source of each transferred pixel. On a separate horizontal control, strict selection lowered mean absolute prediction error by 25.7% compared with straight interpolation, on 17.6% of eligible runs. Unfiltered transfer performed worse. Fixed-pitch line detection found 96 tracks before and after. No new reading is claimed.
+
+![PHercParis4 inspection preview](paris4/relay/evidence/preview.png)
+
 ## December 24 · PHercParis4 stripe repair
 
 [Read the experiment and run the tool](paris4/README.md) · [Per-stripe results](paris4/evidence/results.csv) · [CT checks](paris4/evidence/ct43.csv)
