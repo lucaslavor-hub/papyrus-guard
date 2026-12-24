@@ -7,3 +7,5 @@ CT image credit — Vesuvius Challenge, CT Scans of Herculaneum Papyri, PHerc000
 Additional CT views in evidence/controlled.png and the paper use PHerc0139 (044 and 045), PHerc0211, PHerc0306B, PHerc0343, PHerc0814 and PHerc1667. Volume and segment identifiers are listed in assay/urls.json and holdout/urls.json. The same scan attribution and source-specific terms apply.
 
 Prior ATLAS-15k results credit Samir Lerognon, https://huggingface.co/datasets/Qualzz20/ATLAS-15k. Koiter comparator credit kingsgold, ScrollPrize/villa PR 3090. The upstream source for the patch is fetched separately at reproduction time.
+
+The paris4/ study uses Vesuvius Challenge PHercParis4 scan 20260411134726 and meshes 20260623143441-w038-045 and 20260701183126-w038-045. CT map and overlays by Lucas Lavor, CC BY-NC 4.0 where applicable. The code license excludes these data and images. ScrollPrize/villa #2923 documents the defect. The benchmark calls #3120 at beae556abbed2cfef86d4954eeef830610ce3239 separately and does not redistribute that implementation.

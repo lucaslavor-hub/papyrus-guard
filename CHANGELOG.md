@@ -1,5 +1,10 @@
 # Revision history
 
+## PHercParis4 supplement · 24 December 2026
+
+- Add a separate, source-locked stripe repair with selective export, original-volume CT checks, paired comparisons against #3120, and synthetic layer-shift tests.
+- Keep the original V2 patch and publication snapshot unchanged.
+
 ## Candidate 2 · December 2026
 
 - Penalize changes in axial and mixed curvature. Preserve the previous Ceres fallback in the C++ path.

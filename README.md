@@ -12,6 +12,14 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## December 24 · PHercParis4 stripe repair
+
+[Read the experiment and run the tool](paris4/README.md) · [Per-stripe results](paris4/evidence/results.csv) · [CT checks](paris4/evidence/ct43.csv)
+
+A separate repair for [villa #2923](https://github.com/ScrollPrize/villa/issues/2923) learns eight-column bridges from intact parts of the June mesh. On a different region of the July surface, 94,067 simulated runs accepted by both broad mode and [PR #3120](https://github.com/ScrollPrize/villa/pull/3120) show a 19.1% reduction in mean position error and 38.1% fewer point errors above five voxels. Broad mode accepts too many artificial sheet jumps. The default selective mode leaves 56% of the real June runs open for review. Better reading remains unproven.
+
+![Real stripe and neighboring control, PHercParis4](paris4/evidence/paris.png)
+
 ## December 23 supplement
 
 [Scale comparison](SCALE.md) · [Related awards and villa PRs](PRIOR-WORK.md) · [Original submission snapshot](https://github.com/lucaslavor-hub/papyrus-guard/tree/7be082a64d5c9e4daab41a71b00f1f685172501e)
