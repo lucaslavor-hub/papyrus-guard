@@ -12,6 +12,36 @@ The June w038–045 mesh interrupts line tracing at 43 recurring gaps. Its July 
 
 The upper left masks the full interpolation footprint between the last observed columns. The other views sample the original CT along estimated geometry. This figure uses the broad research mode. No CT intensities are generated. The lower row hides a neighboring intact strip, with error averaged across 37 depths. The representative window is centered near the longest run passing the July registration filter. It is a local illustration. No new letters are claimed.
 
+## Check each proposed point
+
+After the setup and mesh download below, run these commands from this folder.
+
+```bash
+python -m unittest test_stripes test_corroborate
+python apply_stripes.py checked --require-july
+python benchmark_path.py > measured.csv
+```
+
+Both pinned releases are required for this option. It can be combined with an exclusion mask. Broad mode is incompatible. In checked/verification.csv, read the three flags from left to right. After the first false value, later stages are skipped and recorded as false. The zero-based start is the first missing column. The check only removes proposals. It never inserts July coordinates. On the June mesh, 39,406 selective runs passed the default checks, 22,744 also passed the rim check and 17,591 passed the entire path (140,728 vertices). Compare coverage before using this for line tracing.
+
+We project four observed boundary points onto the July mesh using a nearest coarse seed and five local least-squares iterations. Each final bilinear cell must be in bounds with valid corners. Residual norms must be below eight voxels, the inner residual vectors must differ by less than three voxels and the projected span must be within 1.5 grid units of (0, 9). We seed the eight interior projections linearly between the two inner anchors. Each must stay within one grid unit of its seed and less than 2.5 voxels from the surface. Projected columns must increase strictly, including at the anchors. These are experimental tolerances. Nearby sheets can still agree.
+
+### Equal-count controls
+
+[Full results](evidence/path.csv) · [Benchmark script](benchmark_path.py)
+
+Shift each June gap by −20, +20 and +40 columns into known data. Exclude incomplete targets. The predictor uses only context outside the eight withheld points. July is visible to the checker and shares the source scan. The +40 check was added after inspecting the first two offsets. Rows are spatially correlated. This evaluates selection on one mesh pair.
+
+| Selection | Runs retained | Mean vertex error in voxels | Runs with peak error above 2 voxels |
+| --- | ---: | ---: | ---: |
+| Lowest learned risk | 52,741 | 0.3504 | 1,960 (3.72%) |
+| Rim check then lowest risk | 52,741 | 0.3678 | 1,880 (3.56%) |
+| Full path check | 52,741 | 0.3509 | 1,210 (2.29%) |
+
+Counts match separately for each offset. The selected locations can differ. The full check reduced the frequency of larger misses at all three offsets. Mean error was slightly higher than risk ranking on the first two. The two-voxel threshold is descriptive. Actual gaps have no known target.
+
+For a separate stress test we moved the right side of 10,000 patches along an estimated normal. At zero displacement the rim and path checks accepted 2,550 and 1,962 respectively. At +5 voxels they accepted 361 and 96, at −5 they accepted 411 and 90. These artificial shifts test sensitivity to disagreement. They cannot establish sheet identity, reading quality or the real false-positive rate. Review the original CT before relying on a repair.
+
 ## Use on a copy
 
 Use a fresh copy of this folder on Linux with Python 3.12, about 6 GB free RAM and 3 GB disk. The fetch script downloads both public meshes, about 650 MiB total. Only the June mesh is required for the repair. Keep third-party code and generated files outside any publication checkout.

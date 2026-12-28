@@ -12,6 +12,12 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## December 28 · Check the entire eight-point repair
+
+[Optional July check](paris4/README.md#check-each-proposed-point) · [Results](paris4/evidence/path.csv)
+
+For PHercParis4 June coordinates, use `--require-july` to leave uncertain rows open. With equal numbers of withheld runs retained, 1,210 had a point more than two voxels off, compared with 1,960 when ranking by learned risk alone. Mean errors were nearly identical. The check retained 17,591 of the default 39,406 proposals at actual gaps.
+
 ## December 28 · Choose where July samples may appear
 
 [Export a region with exclusions](paris4/relay/README.md#export-a-region) · [Classifier consistency](paris4/relay/consistency/README.md) · [Paired data](paris4/relay/consistency/scores.csv)

@@ -1,5 +1,10 @@
 # Revision history
 
+## PHercParis4 path check · 28 December 2026
+
+- Add optional July verification of all eight proposed vertices and a row audit.
+- Include equal-count controls, displaced rims and synthetic regression tests.
+
 ## PHercParis4 relay · 28 December 2026
 
 - Export selected strict samples with repeatable exclusions and per-pixel provenance.
