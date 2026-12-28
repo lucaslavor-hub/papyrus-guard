@@ -89,6 +89,31 @@ Match four observed June boundary points to July using a spatial index followed 
 
 For the CT test, select the middle jointly accepted +20 control row for each column group. Compare eight nodes at 37 depths along a common rim normal with the intact CT sample. Mean absolute grayscale error was 7.532 for the PR and 6.958 for Guard. Guard won 31 of 43 comparisons. The image above uses a separate dense render with local normals. Its larger local improvement should not be extrapolated.
 
+## Additional CT controls
+
+![Three XY slices at the fourth withheld point, with both predictions projected](evidence/ct_examples.png)
+
+[Per-row data](evidence/ct_path.csv) · [Sampling](ct_path.py) · [Recheck and render](ct_examples.py)
+
+Use only the 207 CT blocks already pinned for the 43 center rows. Search up to 12 rows on either side of each center. Require valid targets, both broad predictions and complete interpolation support for all three 8 × 37 sample grids, with a nonconstant reference. The observed intensity error is the mean absolute difference from sampling the same CT at the known withheld geometry. Lower is better. All 43 original center results were reproduced. Excluding those centers gives the following comparison.
+
+| Weighting | Hermite #3120 | Guard broad | Guard wins |
+|---|---:|---:|---:|
+| Each additional row | 7.743 | 6.953 | 94/133 |
+| Each represented stripe | 7.785 | 7.084 | 26/38 |
+
+The 10.2% reduction uses equal row weights. Block availability selects nearby locations and adjacent rows are correlated. These observations do not establish performance on a new scroll, natural gaps or ink. The images use the 10th, 50th and 90th percentiles of the per-row improvement. Each shows the fourth point on a fixed XY slice rounded to the reference Z. The two depth offsets are relative to the unrounded reference. The left panel shows both estimates missing the target. No cross-section alone establishes winding identity.
+
+**Separate July check.** Of all 176 measured runs, 47 passed the default risk cutoff and 11 passed the optional check across five stripes. Keeping the same number per stripe from those 47 by lowest risk gave Guard MAE 3.836 versus 4.090 with the July check. We found no CT advantage for that filter here. Its geometric tail result above uses a different endpoint.
+
+After the full reproduction below, run the following from this folder. Only the files listed in ct.sha256 are used. In the CSV, path is the cumulative selective and July decision. The first missing column is zero-based.
+
+```bash
+sha256sum -c ct.sha256
+python ct_path.py > ct_path.csv
+python ct_examples.py
+```
+
 ## Where it fails
 
 We displaced the right side along a local normal for 1,000 randomly chosen broad-accepted June contexts. Each entry is the count still accepted.

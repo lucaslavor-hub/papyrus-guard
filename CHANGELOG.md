@@ -1,5 +1,10 @@
 # Revision history
 
+## PHercParis4 CT controls · 28 December 2026
+
+- Reproduce 43 CT anchors and measure 133 additional neighboring rows.
+- Show three XY projections including an adverse case and report the small July subset separately.
+
 ## PHercParis4 path check · 28 December 2026
 
 - Add optional July verification of all eight proposed vertices and a row audit.
