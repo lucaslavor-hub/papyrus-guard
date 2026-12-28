@@ -12,6 +12,10 @@ The June w038–045 mesh interrupts line tracing at 43 recurring gaps. Its July 
 
 The upper left masks the full interpolation footprint between the last observed columns. The other views sample the original CT along estimated geometry. This figure uses the broad research mode. No CT intensities are generated. The lower row hides a neighboring intact strip, with error averaged across 37 depths. The representative window is centered near the longest run passing the July registration filter. It is a local illustration. No new letters are claimed.
 
+## Start here
+
+[English report](Paris4-Study.pdf) · [Offline reviewer](Paris4-Review.html) · [TIFXYZ command and reproduction](QUICKSTART.md) · [Stroke connections](relay/README.md#stroke-connections)
+
 ## Check each proposed point
 
 After the setup and mesh download below, run these commands from this folder.

@@ -1,5 +1,10 @@
 # Revision history
 
+## PHercParis4 study and review · 28 December 2026
+
+- Add a standalone 18-example HTML review, English technical report and one-command TIFXYZ workflow.
+- Compare map connectivity against known controls and support wider review tiles with explicit linear fallback.
+
 ## PHercParis4 CT controls · 28 December 2026
 
 - Reproduce 43 CT anchors and measure 133 additional neighboring rows.

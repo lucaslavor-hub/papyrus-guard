@@ -1,3 +1,4 @@
+import os
 import numpy as np, cv2
 from scipy.ndimage import uniform_filter1d
 
@@ -61,7 +62,7 @@ def maps(s, a, b):
 if __name__ == "__main__":
     a = cv2.imread("20260623143441.jpg", 0)
     b = cv2.imread("20260701183126.jpg", 0)
-    for s in (0, 20, -20, 32, -32, -4400):
+    for s in ((-3200,) if os.getenv("PG_EXTRA_CONTROL") == "1" else (0, 20, -20, 32, -32, -4400)):
         data = []
         for x, c, f, p, w, ok, accept, score, control, coord in maps(s, a, b):
             y = np.where(ok)[0]

@@ -12,6 +12,12 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## PHercParis4 study and offline demonstration
+
+[Read the five-page report](paris4/Paris4-Study.pdf) · [Download the HTML reviewer](paris4/Paris4-Review.html) · [Generate a Villa review copy](paris4/QUICKSTART.md)
+
+The review combines CT controls and predicted stroke connections in real gaps. On 1,704 simulated gaps 26 pixels wide, the fallback preserved linear connectivity at threshold 128 by design while reducing prediction intensity MAE from 18.99 to 11.53. Physical ink remains unverified.
+
 ## December 28 · CT sampling on 133 additional controls
 
 [XY slices and methods](paris4/README.md#additional-ct-controls) · [All 176 measurements](paris4/evidence/ct_path.csv)

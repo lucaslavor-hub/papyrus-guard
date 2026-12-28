@@ -1,10 +1,11 @@
+import os
 from donor import *
 
 p = load(20260623143441)
 q = load(20260701183126)
 tr = tree(q)
 y, x = spans(p)
-for s in [0, 20, -20, 32, -32, -4400]:
+for s in ((-3200,) if os.getenv("PG_EXTRA_CONTROL") == "1" else [0, 20, -20, 32, -32, -4400]):
     out = []
     for idx in np.array_split(np.arange(len(y)), 24):
         a, b = y[idx], x[idx] + s

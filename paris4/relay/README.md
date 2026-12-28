@@ -10,6 +10,16 @@ When a June annotation has to keep its original coordinates, a blank vertical ba
 
 The viewer ranks one illustrative crop per stripe by contrast, bright crossings and run length. These examples are deliberately selected. Only the 22 central pixels of accepted rows can change. Residual dark seams can remain. The images are model outputs, not transcripts. A transferred mark requires checking against CT and other evidence before interpretation.
 
+## Stroke connections
+
+[Open the reproduction guide](../QUICKSTART.md) · [Read the paper](../Paris4-Study.pdf) · [Download the offline demo](../Paris4-Review.html)
+
+On 1,512 complete real-gap tiles, both reconstructions linked the same nonempty set of border runs in 231 tiles. They disagreed in 25 and found no links in 1,256. The 22-pixel review left dark margins that obscured the original borders. This exploratory version extends donor sampling two pixels on each side and compares 16-row tiles with 26 hidden columns. The two outer columns remain observed.
+
+![June, linear, transfer and review choice for three tiles](evidence/examples.png)
+
+Rows show agreement on a crossing, disagreement and no crossing. An eight-connected path above 128 must connect the same pair of border runs. When the sets disagree, the review uses linear interpolation. Its equality to the linear connection score at 128 is intentional. On 1,704 wider control tiles it matched 517 reference links with 27 extra links. Direct transfer matched 478 with 13 extra. Agreement between model maps cannot prove a physical mark or a word. The wider evaluation reuses the additional control locations after margin inspection.
+
 ## Export a region
 
 After running the setup below, use June ds8 pixel coordinates, with the origin at the upper left. Rectangles are left, top, right, bottom. The right and bottom edges are excluded.
