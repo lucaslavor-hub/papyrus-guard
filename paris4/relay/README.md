@@ -10,6 +10,21 @@ When a June annotation has to keep its original coordinates, a blank vertical ba
 
 The viewer ranks one illustrative crop per stripe by contrast, bright crossings and run length. These examples are deliberately selected. Only the 22 central pixels of accepted rows can change. Residual dark seams can remain. The images are model outputs, not transcripts. A transferred mark requires checking against CT and other evidence before interpretation.
 
+## Export a region
+
+After running the setup below, use June ds8 pixel coordinates, with the origin at the upper left. Rectangles are left, top, right, bottom. The right and bottom edges are excluded.
+
+```bash
+python select_region.py review-area --box 11500 400 12300 1400 --exclude 11672 500 11694 630
+python -m unittest test_region
+```
+
+Repeat --exclude for any areas under dispute. The example retains 12,372 of 12,988 strict samples. Excluded pixels retain their original June values. Use a new destination directory. An empty selection is rejected.
+
+Compare original.png with review.png. White in mask.png marks all transferred pixels, including any whose intensities happened to match. In source.npz the arrays june_x and june_y give global integer positions and july_xy gives the corresponding floating point donor coordinates. The box and exclusions arrays record the requested policy. This command never edits the source mesh or maps. Use the pinned inputs and strict-provenance.npz from the same run.
+
+[See the 757-window test and its overlap checks](consistency/README.md).
+
 ## Test with known answers
 
 Move each missing band to an intact position in the June image. Withhold its central 22 downsampled pixels. Only the geometry of the rim and the observed image flanks are used to select and map the band. Compare the July transfer with straight interpolation between the two nearest observed June pixels. Position and intensity comparisons refer to different quantities.

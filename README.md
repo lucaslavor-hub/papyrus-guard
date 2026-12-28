@@ -12,6 +12,14 @@ Papyrus Guard estimates missing XYZ coordinates from a two-cell rim. It is inten
 
 PHerc0009B, scan 20250521125136. The yellow line crosses both the inferred span and the adjacent rim. Teal marks the gap, orange indicates dark profiles. Rows show selected examples, including adverse cases. The screening decisions printed in the figure are a separate CT diagnostic. Neither executable runs that diagnostic automatically. Adapted from Vesuvius Challenge data by Lucas Lavor, CC BY-NC 4.0 where applicable.
 
+## December 28 · Choose where July samples may appear
+
+[Export a region with exclusions](paris4/relay/README.md#export-a-region) · [Classifier consistency](paris4/relay/consistency/README.md) · [Paired data](paris4/relay/consistency/scores.csv)
+
+Keep disputed areas untouched while inspecting other parts of the same stripe. The exporter writes a new crop, a mask and the source coordinates of each transferred pixel. It leaves the underlying maps unchanged.
+
+On 757 windows around simulated gaps, the relay preserved the intact classifier's top choice in 709 cases versus 683 for linear interpolation. The improvement persisted in all four non-overlap checks. This measures consistency on one scroll. Human reading benefit remains unknown.
+
 ## December 24 · Cross-release ink review
 
 [Method, controls and reproduction](paris4/relay/README.md) · [Column-level results](paris4/relay/evidence/strict-comparison.csv)

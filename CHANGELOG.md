@@ -1,5 +1,10 @@
 # Revision history
 
+## PHercParis4 relay · 28 December 2026
+
+- Export selected strict samples with repeatable exclusions and per-pixel provenance.
+- Add paired classifier scores and four spatial overlap checks.
+
 ## PHercParis4 supplement · 24 December 2026
 
 - Add a separate, source-locked stripe repair with selective export, original-volume CT checks, paired comparisons against #3120, and synthetic layer-shift tests.
